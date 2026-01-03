@@ -1,0 +1,61 @@
+<%- include('partials/header', { title: 'Stats', page: 'stats' }) %>
+
+<h2>📊 Your Progress</h2>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">📝</div>
+    <div class="stat-value"><%= stats.totalEntries %></div>
+    <div class="stat-label">Total Entries</div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-icon">💻</div>
+    <div class="stat-value"><%= stats.totalSnippets %></div>
+    <div class="stat-label">Code Snippets</div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-icon">🔥</div>
+    <div class="stat-value"><%= stats.recentEntries.length %></div>
+    <div class="stat-label">Recent (Last 7)</div>
+  </div>
+</div>
+
+<h3 style="margin-top: 2rem;">Recent Activity</h3>
+
+<!-- Show message if no entries -->
+<% if (entries.length === 0) { %>
+  <div class="empty-state">
+    <p>No entries yet. Start logging your learning!</p>
+  </div>
+  
+<% } else { %>
+  <!-- Timeline of recent entries (last 10) -->
+  <div class="timeline">
+    <% entries.slice(0, 10).forEach(entry => { %>
+      <div class="timeline-item">
+        <div class="timeline-date">
+          <%= new Date(entry.date).toLocaleDateString('en-US', { 
+            month: 'short', 
+            day: 'numeric' 
+          }) %>
+        </div>
+        <div class="timeline-content">
+          <h4><%= entry.title %></h4>
+          <p><%= entry.description ? entry.description.substring(0, 100) + '...' : '' %></p>
+          <% if (entry.tags) { %>
+            <div class="tags">
+              <% entry.tags.split(',').forEach(tag => { %>
+                <span class="tag"><%= tag.trim() %></span>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

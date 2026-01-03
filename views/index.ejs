@@ -1,0 +1,84 @@
+<%- include('partials/header', { title: 'Home', page: 'home' }) %>
+
+<!-- Show this if there are NO entries -->
+<% if (entries.length === 0) { %>
+  <div class="empty-state">
+    <h2>🌱 Start Your Learning Journey</h2>
+    <p>You haven't logged anything yet. Click "New Entry" to get started!</p>
+    <a href="/new" class="btn btn-primary">Create Your First Entry</a>
+  </div>
+
+<% } else { %>
+  <!-- Show entries in a grid -->
+  <div class="entries-grid">
+    <!-- Loop through each entry -->
+    <% entries.forEach(entry => { %>
+      <div class="card" data-id="<%= entry.id %>">
+        <!-- Card Header with Title and Delete Button -->
+        <div class="card-header">
+          <h3><%= entry.title %></h3>
+          <button class="delete-btn" data-entry-id="<%= entry.id %>">🗑️</button>
+        </div>
+        
+        <!-- Date -->
+        <div class="card-date">
+          <%= new Date(entry.date).toLocaleDateString('en-US', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+          }) %>
+        </div>
+        
+        <!-- Card Content -->
+        <div class="card-body">
+          <p><%= entry.description %></p>
+          
+          <!-- Show code snippet if it exists -->
+          <% if (entry.snippet) { %>
+            <div class="snippet">
+              <div class="snippet-header">💻 Code Snippet</div>
+              <pre><code><%= entry.snippet %></code></pre>
+            </div>
+          <% } %>
+          
+          <!-- Show tags if they exist -->
+          <% if (entry.tags) { %>
+            <div class="tags">
+              <% entry.tags.split(',').forEach(tag => { %>
+                <span class="tag"><%= tag.trim() %></span>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<!-- JavaScript for Delete Functionality -->
+<script>
+  // Listen for clicks on delete buttons
+  document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('delete-btn')) {
+      const entryId = e.target.getAttribute('data-entry-id');
+      
+      // Ask user to confirm deletion
+      if (confirm('Are you sure you want to delete this entry?')) {
+        // Send delete request to server
+        fetch(`/delete/${entryId}`, {
+          method: 'DELETE',
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            location.reload(); // Refresh page to show updated list
+          }
+        })
+        .catch(error => console.error('Error:', error));
+      }
+    }
+  });
+</script>
+
+<%- include('partials/footer') %>
